@@ -1,26 +1,664 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* =====================================================================
+   ARCADE VAULT · global theme
+   Ported from references/templates/styles.css to Tailwind CSS v4.
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+   - Design tokens live in @theme, so each one becomes a utility
+     (bg-bg-2, text-ink-dim, border-line, font-pixel, animate-blink…).
+   - Single-purpose helpers are @utility, so they accept variants
+     (hover:neon-cyan, md:pixel…).
+   - Multi-part pieces that need pseudo-elements or descendant rules
+     (CRT screen, neon button, cover art…) live in @layer components.
+   - Page layout (navbar, hero, grids, tables) is not defined here:
+     compose it with utilities in each component.
+   ===================================================================== */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ---------- tokens ---------- */
+@theme {
+  /* surfaces */
+  --color-bg: #0a0a0f;
+  --color-bg-2: #0f0f18;
+  --color-bg-3: #15151f;
+
+  /* text */
+  --color-ink: #e6e9ff;
+  --color-ink-dim: #8a8fb5;
+  --color-ink-faint: #4a4f70;
+
+  /* neon accents (the Tailwind -50…-950 scales stay available) */
+  --color-cyan: #00f5ff;
+  --color-magenta: #ff006e;
+  --color-yellow: #f5ff00;
+  --color-green: #00ff88;
+
+  /* medals */
+  --color-gold: #ffcf3a;
+  --color-silver: #c7d0e0;
+  --color-bronze: #d97a3a;
+
+  /* hairlines */
+  --color-line: rgb(0 245 255 / 0.18);
+  --color-line-2: rgb(255 255 255 / 0.06);
+
+  /* tracking used by the pixel font */
+  --tracking-pixel: 0.04em;
+  --tracking-arcade: 0.16em;
+
+  /* glows: shadow-glow-*, text-shadow-neon-* */
+  --shadow-glow-cyan: 0 0 14px rgb(0 245 255 / 0.55), inset 0 0 8px rgb(0 245 255 / 0.35);
+  --shadow-glow-magenta: 0 0 14px rgb(255 0 110 / 0.55), inset 0 0 8px rgb(255 0 110 / 0.35);
+  --shadow-glow-yellow: 0 0 14px rgb(245 255 0 / 0.6), inset 0 0 8px rgb(245 255 0 / 0.35);
+  --shadow-glow-gold: 0 0 22px rgb(255 207 58 / 0.35);
+  --shadow-focus: 0 0 12px rgb(0 245 255 / 0.35);
+
+  --text-shadow-neon-cyan: 0 0 6px rgb(0 245 255 / 0.65), 0 0 16px rgb(0 245 255 / 0.45);
+  --text-shadow-neon-magenta: 0 0 6px rgb(255 0 110 / 0.65), 0 0 16px rgb(255 0 110 / 0.45);
+  --text-shadow-neon-yellow: 0 0 6px rgb(245 255 0 / 0.7), 0 0 16px rgb(245 255 0 / 0.4);
+  --text-shadow-neon-green: 0 0 6px rgb(0 255 136 / 0.6), 0 0 16px rgb(0 255 136 / 0.35);
+  --text-shadow-neon-gold: 0 0 6px rgb(255 207 58 / 0.6);
+  --text-shadow-neon-silver: 0 0 6px rgb(199 208 224 / 0.5);
+  --text-shadow-neon-bronze: 0 0 6px rgb(217 122 58 / 0.5);
+
+  /* animations: animate-* */
+  --animate-gridscroll: gridscroll 8s linear infinite;
+  --animate-gridscroll-fast: gridscroll 4s linear infinite;
+  --animate-flicker: flicker 5s steps(1, end) infinite;
+  --animate-blink: blink 1.2s steps(1, end) infinite;
+  --animate-neon-pulse: neon-pulse 1.6s ease-in-out infinite;
+  --animate-bob: bob 2s ease-in-out infinite;
+  --animate-drift: drift 3s ease-in-out infinite;
+  --animate-fade-in: fade-in 240ms ease-out;
+  --animate-slide-in: slide-in 260ms ease-out;
+  --animate-rise: rise 360ms ease-out forwards;
+  --animate-spin-pixel: spin-pixel 0.6s steps(8) infinite;
+
+  @keyframes gridscroll {
+    to { background-position: 0 60px, 0 60px; }
+  }
+  @keyframes flicker {
+    0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+    20%, 24%, 55% { opacity: 0.35; }
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+  @keyframes neon-pulse {
+    0%, 100% { box-shadow: 0 0 0 transparent, inset 0 0 0 transparent; }
+    50% { box-shadow: 0 0 20px var(--btn-color, var(--color-cyan)), inset 0 0 12px rgb(0 245 255 / 0.45); }
+  }
+  @keyframes bob {
+    50% { translate: 0 -6px; }
+  }
+  @keyframes drift {
+    50% { transform: translate(20px, 10px); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin-pixel {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes typewriter {
+    to { width: 22ch; }
+  }
+  @keyframes caret {
+    50% { border-color: transparent; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Fonts come from next/font (app/layout.tsx), which exposes them as CSS
+   variables on <html>; `inline` makes the utilities read them at use. */
+@theme inline {
+  --font-pixel: var(--font-press-start-2p), system-ui, monospace;
+  --font-mono: var(--font-jetbrains-mono), var(--font-courier-prime), "Courier New", monospace;
+}
+
+/* ---------- base ---------- */
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-magenta);
+    color: var(--color-bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+
+  input::placeholder {
+    color: var(--color-ink-faint);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ---------- utilities ---------- */
+@utility pixel {
+  font-family: var(--font-pixel);
+  letter-spacing: var(--tracking-pixel);
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+@utility neon-cyan {
+  color: var(--color-cyan);
+  text-shadow: var(--text-shadow-neon-cyan);
+}
+@utility neon-magenta {
+  color: var(--color-magenta);
+  text-shadow: var(--text-shadow-neon-magenta);
+}
+@utility neon-yellow {
+  color: var(--color-yellow);
+  text-shadow: var(--text-shadow-neon-yellow);
+}
+@utility neon-green {
+  color: var(--color-green);
+  text-shadow: var(--text-shadow-neon-green);
+}
+
+/* gradient headline fills */
+@utility text-gradient-hero {
+  background: linear-gradient(180deg, #fff 0%, var(--color-cyan) 60%, var(--color-magenta) 110%);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgb(0 245 255 / 0.4));
+}
+@utility text-gradient-hall {
+  background: linear-gradient(180deg, var(--color-yellow), var(--color-magenta));
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgb(245 255 0 / 0.4));
+}
+
+/* ---------- components ---------- */
+@layer components {
+  /* --- page background: perspective grid + scanlines + vignette --- */
+  .av-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgb(255 0 110 / 0.08), transparent 60%),
+      radial-gradient(120% 80% at 50% 100%, rgb(0 245 255 / 0.1), transparent 60%),
+      var(--color-bg);
+  }
+  .av-bg::before {
+    content: "";
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: -10%;
+    height: 70%;
+    background:
+      linear-gradient(to right, rgb(0 245 255 / 0.22) 1px, transparent 1px) 0 0 / 60px 60px,
+      linear-gradient(to bottom, rgb(0 245 255 / 0.22) 1px, transparent 1px) 0 0 / 60px 60px;
+    transform: perspective(600px) rotateX(60deg);
+    transform-origin: center bottom;
+    mask-image: linear-gradient(to top, black 0%, transparent 90%);
+    animation: var(--animate-gridscroll);
+    opacity: 0.55;
+  }
+  .av-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay;
+    opacity: 0.6;
+  }
+  .av-noise {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1   0 0 0 0 1   0 0 0 0 1   0 0 0 0.08 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    opacity: 0.35;
+  }
+
+  /* --- brand mark (navbar, auth header): size it with utilities --- */
+  .logo-mark {
+    background:
+      linear-gradient(45deg, var(--color-magenta) 0 50%, transparent 50%),
+      linear-gradient(-45deg, var(--color-cyan) 0 50%, transparent 50%);
+    background-blend-mode: screen;
+    box-shadow: 0 0 12px rgb(0 245 255 / 0.55), inset 0 0 6px rgb(255 0 110 / 0.5);
+    border: 1px solid rgb(255 255 255 / 0.18);
+  }
+
+  /* --- coin (credits counter) --- */
+  .coin {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 35%, #fff8b0, var(--color-yellow) 60%, #b0b800);
+    box-shadow: 0 0 8px var(--color-yellow);
+  }
+
+  /* --- neon button: .btn + .btn-magenta | .btn-yellow | .btn-ghost,
+         sizes .btn-lg | .btn-xl, attention .btn-pulse --- */
+  .btn {
+    --btn-color: var(--color-cyan);
+    --btn-glow: var(--shadow-glow-cyan);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 20px;
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    letter-spacing: var(--tracking-arcade);
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--color-ink);
+    border: 1px solid var(--btn-color);
+    cursor: pointer;
+    transition: transform 80ms ease, box-shadow 160ms ease, color 160ms;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1px solid color-mix(in srgb, var(--btn-color) 25%, transparent);
+    pointer-events: none;
+    clip-path: inherit;
+  }
+  .btn:hover,
+  .btn:focus-visible {
+    color: var(--btn-color);
+    box-shadow: var(--btn-glow);
+  }
+  .btn:active {
+    transform: translateY(1px) scale(0.98);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .btn-magenta {
+    --btn-color: var(--color-magenta);
+    --btn-glow: var(--shadow-glow-magenta);
+  }
+  .btn-yellow {
+    --btn-color: var(--color-yellow);
+    --btn-glow: var(--shadow-glow-yellow);
+  }
+  .btn-ghost {
+    --btn-color: var(--color-ink-faint);
+    --btn-glow: none;
+    color: var(--color-ink-dim);
+  }
+  .btn-ghost:hover,
+  .btn-ghost:focus-visible {
+    color: var(--color-ink);
+    border-color: var(--color-ink-dim);
+  }
+  .btn-lg {
+    padding: 16px 28px;
+    font-size: 12px;
+  }
+  .btn-xl {
+    padding: 20px 36px;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+  }
+  .btn-pulse {
+    animation: var(--animate-neon-pulse);
+  }
+
+  /* --- filter chip --- */
+  .chip {
+    padding: 12px 14px;
+    font-family: var(--font-pixel);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: var(--color-bg-2);
+    border: 1px solid var(--color-line);
+    color: var(--color-ink-dim);
+    cursor: pointer;
+  }
+  .chip:hover {
+    color: var(--color-ink);
+  }
+  .chip[aria-pressed="true"],
+  .chip.active {
+    color: var(--color-magenta);
+    border-color: var(--color-magenta);
+    box-shadow: 0 0 10px rgb(255 0 110 / 0.35);
+  }
+
+  /* --- text input with neon focus (search, forms, modal) --- */
+  .input-neon {
+    height: 44px;
+    padding: 0 12px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-line);
+    outline: 0;
+    font-family: var(--font-mono);
+    transition: border-color 140ms, box-shadow 140ms;
+  }
+  .input-neon:focus {
+    border-color: var(--color-cyan);
+    box-shadow: var(--shadow-focus);
+  }
+
+  /* --- game card with 3D hover tilt --- */
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px;
+    background: linear-gradient(180deg, var(--color-bg-2), var(--color-bg-3));
+    border: 1px solid var(--color-line);
+    cursor: pointer;
+    transition: transform 180ms ease, box-shadow 220ms ease, border-color 220ms ease;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    background: linear-gradient(135deg, transparent 60%, rgb(0 245 255 / 0.4));
+    opacity: 0;
+    transition: opacity 180ms;
+    pointer-events: none;
+  }
+  .card:hover,
+  .card:focus-visible {
+    transform: translateY(-6px) rotateX(2deg) rotateY(-2deg);
+    border-color: var(--color-cyan);
+    box-shadow: 0 18px 40px -10px rgb(0 245 255 / 0.4), 0 0 0 1px rgb(0 245 255 / 0.3);
+  }
+  .card:hover::before,
+  .card:focus-visible::before {
+    opacity: 0.5;
+  }
+
+  /* --- framed panel with dashed inner border (modal, auth card) --- */
+  .panel-dashed {
+    position: relative;
+    background: var(--color-bg-2);
+    border: 1px solid var(--panel-border, var(--color-line));
+    box-shadow: 0 0 30px rgb(0 245 255 / 0.18);
+  }
+  .panel-dashed::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px dashed var(--panel-dash, rgb(0 245 255 / 0.18));
+    pointer-events: none;
+  }
+  .panel-magenta {
+    --panel-border: var(--color-magenta);
+    --panel-dash: rgb(255 0 110 / 0.4);
+    box-shadow: 0 0 30px rgb(255 0 110 / 0.4), inset 0 0 16px rgb(255 0 110 / 0.18);
+  }
+
+  /* --- CRT monitor around the game canvas --- */
+  .crt {
+    position: relative;
+    border-radius: 28px;
+    background: #050507;
+    padding: 24px;
+    box-shadow:
+      0 0 0 6px #1b1b22,
+      0 0 0 7px #2a2a35,
+      0 30px 80px -20px rgb(0 245 255 / 0.35);
+    overflow: hidden;
+  }
+  .crt::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 80% at 50% 30%, rgb(0 245 255 / 0.05), transparent 60%);
+    pointer-events: none;
+  }
+  .crt-screen {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: #000;
+    border-radius: 12px / 28px;
+    overflow: hidden;
+    box-shadow: inset 0 0 60px rgb(0 0 0 / 0.9), inset 0 0 20px rgb(0 245 255 / 0.15);
+  }
+  .crt-screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(120% 90% at 50% 50%, transparent 60%, rgb(0 0 0 / 0.65));
+    pointer-events: none;
+  }
+  .crt-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.18) 0 2px, transparent 2px 4px);
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+  .led {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .led::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--color-green);
+    box-shadow: 0 0 6px var(--color-green);
+  }
+
+  /* --- "score saved" typewriter confirmation --- */
+  .toast-typewriter {
+    display: inline-block;
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-family: var(--font-pixel);
+    font-size: 11px;
+    color: var(--color-green);
+    text-shadow: 0 0 8px var(--color-green);
+    border-right: 2px solid var(--color-green);
+    animation: typewriter 1.6s steps(22) forwards, caret 0.8s steps(1) infinite;
+  }
+
+  /* --- loading spinner --- */
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    background: var(--color-cyan);
+    box-shadow: 0 0 8px var(--color-cyan);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    animation: var(--animate-spin-pixel);
+  }
+
+  /* --- pure-CSS game cover art: .cover-art + .cover-<game> ---
+         (place inside a positioned, overflow-hidden box) */
+  .cover-art {
+    position: absolute;
+    inset: 0;
+  }
+  .cover-art::before,
+  .cover-art::after {
+    position: absolute;
+  }
+
+  .cover-bricks {
+    background:
+      repeating-linear-gradient(90deg, #ff006e 0 32px, #ffae00 32px 64px, #00f5ff 64px 96px, #00ff88 96px 128px) 0 0 / 100% 32px,
+      #15151f;
+  }
+  .cover-bricks::after {
+    content: "";
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent 0 32px, rgb(0 0 0 / 0.4) 32px 33px);
+  }
+
+  .cover-tetro {
+    background: radial-gradient(circle at 50% 100%, #2a004a, #0a0a18);
+  }
+  .cover-tetro::after {
+    content: "";
+    inset: 20% 30% 0 30%;
+    background:
+      linear-gradient(#00f5ff, #00f5ff) 0 0 / 25% 33%,
+      linear-gradient(#ff006e, #ff006e) 25% 0 / 25% 33%,
+      linear-gradient(#f5ff00, #f5ff00) 50% 33% / 25% 33%,
+      linear-gradient(#00ff88, #00ff88) 25% 66% / 25% 33%,
+      linear-gradient(#ff7700, #ff7700) 50% 66% / 25% 33%,
+      linear-gradient(#aa00ff, #aa00ff) 75% 33% / 25% 33%;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 0 8px rgb(0 245 255 / 0.4));
+    image-rendering: pixelated;
+  }
+
+  .cover-snake {
+    background: linear-gradient(135deg, #003a2a, #0a0a18);
+  }
+  .cover-snake::after {
+    content: "";
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 70% 50%, var(--color-magenta) 0 6px, transparent 7px),
+      linear-gradient(90deg, var(--color-green) 0 40px, transparent 40px) 20% 50% / 200px 12px no-repeat,
+      linear-gradient(90deg, var(--color-green) 0 12px, transparent 12px) calc(20% + 40px) calc(50% - 12px) / 12px 12px no-repeat,
+      linear-gradient(90deg, var(--color-green) 0 12px, transparent 12px) calc(20% + 28px) calc(50% - 12px) / 12px 12px no-repeat;
+    filter: drop-shadow(0 0 6px rgb(0 255 136 / 0.6));
+  }
+
+  .cover-glot {
+    background: radial-gradient(circle at 50% 50%, #1a002a, #0a0a18);
+  }
+  .cover-glot::after {
+    content: "";
+    inset: 0;
+    background:
+      radial-gradient(circle at 30% 50%, var(--color-yellow) 0 38px, transparent 39px),
+      radial-gradient(circle at 70% 50%, var(--color-magenta) 0 6px, transparent 7px),
+      radial-gradient(circle at 82% 50%, var(--color-cyan) 0 6px, transparent 7px);
+    clip-path: polygon(0 0, 30% 0, 30% 50%, 100% 30%, 100% 70%, 30% 50%, 30% 100%, 0 100%);
+    filter: drop-shadow(0 0 8px rgb(245 255 0 / 0.5));
+  }
+  .cover-glot::before {
+    content: "•••";
+    left: 55%;
+    top: 47%;
+    color: var(--color-cyan);
+    letter-spacing: 6px;
+    font-size: 18px;
+    text-shadow: 0 0 6px var(--color-cyan);
+  }
+
+  .cover-invaders {
+    background: linear-gradient(180deg, #001a3a, #0a0a18);
+  }
+  .cover-invaders::after {
+    content: "";
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 30%, var(--color-green) 0 5px, transparent 6px),
+      radial-gradient(circle at 40% 30%, var(--color-green) 0 5px, transparent 6px),
+      radial-gradient(circle at 60% 30%, var(--color-green) 0 5px, transparent 6px),
+      radial-gradient(circle at 80% 30%, var(--color-green) 0 5px, transparent 6px),
+      radial-gradient(circle at 20% 50%, var(--color-magenta) 0 5px, transparent 6px),
+      radial-gradient(circle at 40% 50%, var(--color-magenta) 0 5px, transparent 6px),
+      radial-gradient(circle at 60% 50%, var(--color-magenta) 0 5px, transparent 6px),
+      radial-gradient(circle at 80% 50%, var(--color-magenta) 0 5px, transparent 6px),
+      radial-gradient(circle at 50% 80%, var(--color-cyan) 0 8px, transparent 9px);
+    filter: drop-shadow(0 0 6px rgb(0 255 136 / 0.6));
+  }
+
+  .cover-rocas {
+    background: radial-gradient(circle at 50% 50%, #0a0a30, #000);
+  }
+  .cover-rocas::after {
+    content: "";
+    inset: 0;
+    background:
+      radial-gradient(circle at 22% 30%, #888 0 18px, transparent 19px),
+      radial-gradient(circle at 75% 60%, #aaa 0 26px, transparent 27px),
+      radial-gradient(circle at 50% 80%, #777 0 14px, transparent 15px),
+      radial-gradient(circle at 88% 22%, var(--color-cyan) 0 2px, transparent 3px),
+      radial-gradient(circle at 12% 70%, var(--color-cyan) 0 2px, transparent 3px),
+      radial-gradient(circle at 60% 20%, var(--color-cyan) 0 2px, transparent 3px);
+  }
+  .cover-rocas::before {
+    content: "▲";
+    left: 48%;
+    top: 44%;
+    color: var(--color-yellow);
+    font-size: 22px;
+    text-shadow: 0 0 8px var(--color-yellow);
+  }
+
+  .cover-rana {
+    background: linear-gradient(180deg, #001f2a, #0a0a18);
+  }
+  .cover-rana::after {
+    content: "";
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, rgb(0 245 255 / 0.18) 0 20px, transparent 20px 40px),
+      radial-gradient(circle at 50% 55%, var(--color-green) 0 14px, transparent 15px);
+    filter: drop-shadow(0 0 8px rgb(0 255 136 / 0.5));
+  }
+
+  .cover-duelo {
+    background: #0a0a18;
+  }
+  .cover-duelo::after {
+    content: "";
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, var(--color-ink) 0 10px, transparent 10px 20px) 50% 0 / 2px 100% no-repeat,
+      linear-gradient(var(--color-cyan), var(--color-cyan)) 6% 35% / 6px 30% no-repeat,
+      linear-gradient(var(--color-magenta), var(--color-magenta)) 88% 35% / 6px 30% no-repeat,
+      radial-gradient(circle at 60% 60%, var(--color-yellow) 0 5px, transparent 6px);
+    filter: drop-shadow(0 0 6px rgb(0 245 255 / 0.4));
+  }
 }

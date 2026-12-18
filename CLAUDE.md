@@ -36,4 +36,4 @@ Next.js 16 App Router with React 19 and strict TypeScript. Routes live in the ro
 
 Relevant guides in `node_modules/next/dist/docs/app/`: `getting-started/caching.md`, `guides/preserving-ui-state.md`, `guides/optimizing-prefetching.md`.
 
-Tailwind CSS v4 runs through the `@tailwindcss/turbopack` loader declared in `next.config.ts`, so there is no PostCSS config and no `tailwind.config`. Theme tokens are defined in `app/globals.css` under `@theme inline`, backed by CSS variables that switch with `prefers-color-scheme`.
+Tailwind CSS v4 runs through the `@tailwindcss/turbopack` loader declared in `next.config.ts`, so there is no PostCSS config and no `tailwind.config`. The theme is dark-only and ported from `references/templates/styles.css`. In `app/globals.css`, design tokens (colors, glows, animations) live in `@theme`, fonts in `@theme inline` (fed by `next/font` variables set in `app/layout.tsx`), single-purpose helpers (`pixel`, `neon-*`, `text-gradient-*`) are `@utility`, and multi-part pieces that need pseudo-elements (`btn`, `card`, `crt`, `cover-*`…) live in `@layer components`. Page layout is composed with utilities, not global classes.
