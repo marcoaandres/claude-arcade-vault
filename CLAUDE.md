@@ -16,17 +16,13 @@ Features are developed spec-first with the `/spec` and `/spec-impl` skills from 
 npx skills@latest add Klerith/fernando-skills
 ```
 
-## Commands
+## UI design
+
+Use the `/frontend-design` skill from [anthropics/skills](https://github.com/anthropics/skills) when building or restyling UI, so pages get a deliberate visual direction instead of templated defaults. If it is unavailable, install it with:
 
 ```bash
-npm run dev        # dev server (Turbopack)
-npm run build      # production build
-npm run start      # serve the production build
-npm run lint       # ESLint; single file: npx eslint app/page.tsx
-npx tsc --noEmit   # type-check
+npx skills@latest add anthropics/skills --skill frontend-design
 ```
-
-No test runner is configured.
 
 ## Architecture
 
