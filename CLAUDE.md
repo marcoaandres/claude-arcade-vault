@@ -16,17 +16,13 @@ Features are developed spec-first with the `/spec` and `/spec-impl` skills from 
 npx skills@latest add Klerith/fernando-skills
 ```
 
-## Commands
+## UI design
+
+Use the `/frontend-design` skill from [anthropics/skills](https://github.com/anthropics/skills) when building or restyling UI, so pages get a deliberate visual direction instead of templated defaults. If it is unavailable, install it with:
 
 ```bash
-npm run dev        # dev server (Turbopack)
-npm run build      # production build
-npm run start      # serve the production build
-npm run lint       # ESLint; single file: npx eslint app/page.tsx
-npx tsc --noEmit   # type-check
+npx skills@latest add anthropics/skills --skill frontend-design
 ```
-
-No test runner is configured.
 
 ## Architecture
 
@@ -40,4 +36,4 @@ Next.js 16 App Router with React 19 and strict TypeScript. Routes live in the ro
 
 Relevant guides in `node_modules/next/dist/docs/app/`: `getting-started/caching.md`, `guides/preserving-ui-state.md`, `guides/optimizing-prefetching.md`.
 
-Tailwind CSS v4 runs through the `@tailwindcss/turbopack` loader declared in `next.config.ts`, so there is no PostCSS config and no `tailwind.config`. Theme tokens are defined in `app/globals.css` under `@theme inline`, backed by CSS variables that switch with `prefers-color-scheme`.
+Tailwind CSS v4 runs through the `@tailwindcss/turbopack` loader declared in `next.config.ts`, so there is no PostCSS config and no `tailwind.config`. The theme is dark-only and ported from `references/templates/styles.css`. In `app/globals.css`, design tokens (colors, glows, animations) live in `@theme`, fonts in `@theme inline` (fed by `next/font` variables set in `app/layout.tsx`), single-purpose helpers (`pixel`, `neon-*`, `text-gradient-*`) are `@utility`, and multi-part pieces that need pseudo-elements (`btn`, `card`, `crt`, `cover-*`…) live in `@layer components`. Page layout is composed with utilities, not global classes.
